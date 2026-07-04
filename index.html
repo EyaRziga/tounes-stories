@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tounes Stories — توانس ستوريز</title>
+  <meta name="description" content="A narrative-driven open-world game set in Tunisia. Live the life of a student navigating Tunis and Sousse."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ===================== SPLASH SCREEN ===================== -->
+<div id="splash-screen">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-arabic">توانس ستوريز</div>
+    <h1 class="splash-title">TOUNES STORIES</h1>
+    <p class="splash-subtitle">A life lived between cafés, dreams, and the weight of a country</p>
+    <div class="splash-city">Tunis · Sousse · 2024</div>
+    <button id="start-btn" class="btn-primary">Begin Your Story</button>
+  </div>
+</div>
+
+<!-- ===================== CHARACTER SELECT ===================== -->
+<div id="char-select" class="hidden">
+  <div class="char-header">
+    <h2>Choose Your Path</h2>
+    <p>Each path is a different lens on Tunisian life</p>
+  </div>
+  <div class="char-grid">
+    <div class="char-card active" data-char="student">
+      <div class="char-icon">🎓</div>
+      <h3>The Student</h3>
+      <p>Navigate university, debt, freelance gigs, and the question of whether to stay or leave.</p>
+      <div class="char-tags"><span>Available</span></div>
+    </div>
+    <div class="char-card" data-char="lawyer">
+      <div class="char-icon">⚖️</div>
+      <h3>The Lawyer</h3>
+      <p>Fight cases in Tunis courts while managing political pressure and corrupt clients.</p>
+      <div class="char-tags"><span>Available</span></div>
+    </div>
+    <div class="char-card" data-char="astrologer">
+      <div class="char-icon">🔮</div>
+      <h3>The Astrologer</h3>
+      <p>Juggle a toxic corporate job, remote astrology readings, and living with your GF on the brink of burnout.</p>
+      <div class="char-tags"><span>Available</span></div>
+    </div>
+    <div class="char-card" data-char="crypto">
+      <div class="char-icon">📈</div>
+      <h3>The Crypto Bro</h3>
+      <p>Hustle on Reddit, trade memecoins, dodge the central bank, and try to make it as a content creator.</p>
+      <div class="char-tags"><span>Available</span></div>
+    </div>
+  </div>
+  <div style="display:flex; gap:16px; flex-wrap: wrap; justify-content: center; max-width: 800px;">
+    <button id="play-student-btn" class="btn-primary">Play as The Student</button>
+    <button id="play-lawyer-btn" class="btn-primary" style="background: linear-gradient(135deg, #2980b9, #1c5980); color:white;">Play as The Lawyer</button>
+    <button id="play-astrologer-btn" class="btn-primary" style="background: linear-gradient(135deg, #8e44ad, #5e2a70); color:white;">Play as The Astrologer</button>
+    <button id="play-crypto-btn" class="btn-primary" style="background: linear-gradient(135deg, #27ae60, #1e8449); color:white;">Play as Crypto Bro</button>
+  </div>
+</div>
+
+<!-- ===================== MAIN GAME HUD ===================== -->
+<div id="game-screen" class="hidden">
+
+  <!-- World Canvas -->
+  <canvas id="world-canvas"></canvas>
+
+  <!-- TOP HUD -->
+  <div id="top-hud">
+    <div class="hud-left">
+      <div class="hud-time" id="hud-time">08:00</div>
+      <div class="hud-date" id="hud-date">Monday · Spring</div>
+    </div>
+    <div class="hud-center">
+      <div class="location-tag" id="location-tag">📍 Cité Universitaire — Tunis</div>
+    </div>
+    <div class="hud-right">
+      <div class="money-display" id="money-display">💵 320 DT</div>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div id="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label">⚡ Energy</span>
+      <div class="stat-bar"><div class="stat-fill energy-fill" id="energy-fill"></div></div>
+      <span class="stat-val" id="energy-val">75</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">😰 Stress</span>
+      <div class="stat-bar"><div class="stat-fill stress-fill" id="stress-fill"></div></div>
+      <span class="stat-val" id="stress-val">30</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">🎓 Academic</span>
+      <div class="stat-bar"><div class="stat-fill academic-fill" id="academic-fill"></div></div>
+      <span class="stat-val" id="academic-val">60</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">🌐 Social</span>
+      <div class="stat-bar"><div class="stat-fill social-fill" id="social-fill"></div></div>
+      <span class="stat-val" id="social-val">45</span>
+    </div>
+    <div class="stat-item" id="stat-heat" title="Wanted Level / Heat">
+      <span class="stat-label">🚔 Heat</span>
+      <div class="stat-bar"><div class="stat-fill heat-fill" id="heat-fill"></div></div>
+      <span class="stat-val" id="heat-val">0</span>
+    </div>
+  </div>
+
+  <!-- BOTTOM ACTION BAR -->
+  <div id="action-bar">
+    <button class="action-btn" id="btn-profile" title="Profile">👤</button>
+    <button class="action-btn" id="btn-phone" title="Phone">📱</button>
+    <button class="action-btn" id="btn-map" title="Map">🗺️</button>
+    <button class="action-btn" id="btn-missions" title="Missions">📋</button>
+    <button class="action-btn" id="btn-inventory" title="Inventory">🎒</button>
+    <button class="action-btn" id="btn-rest" title="Rest / Sleep">🛏️</button>
+    <button class="action-btn" id="btn-study" title="Study/Work">📚</button>
+  </div>
+
+  <!-- LOCATION MENU (appears when clicking on a location) -->
+  <div id="location-menu" class="panel hidden">
+    <div class="panel-header">
+      <span id="loc-menu-title">Location</span>
+      <button class="close-btn" data-target="location-menu">✕</button>
+    </div>
+    <div id="loc-menu-actions"></div>
+  </div>
+
+  <!-- PROFILE PANEL -->
+  <div id="profile-panel" class="panel hidden">
+    <div class="panel-header">
+      <span>👤 Character Profile</span>
+      <button class="close-btn" data-target="profile-panel">✕</button>
+    </div>
+    <div class="profile-content">
+      <div class="profile-avatar" id="profile-avatar">🎓</div>
+      <h2 class="profile-name" id="profile-name">The Student</h2>
+      <div class="profile-role" id="profile-role">University of Tunis</div>
+      <div class="profile-bio" id="profile-bio">You are trying to survive the academic grind.</div>
+      <div class="profile-details">
+        <div class="detail-row"><span>Goal:</span> <span id="profile-goal">Graduate</span></div>
+        <div class="detail-row"><span>Weakness:</span> <span id="profile-weakness">Broke</span></div>
+        <div class="detail-row"><span>Transport:</span> <span id="profile-vehicle">None (Walking/Louage)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY PANEL -->
+  <div id="inventory-panel" class="panel hidden">
+    <div class="panel-header">
+      <span>🎒 Backpack</span>
+      <button class="close-btn" data-target="inventory-panel">✕</button>
+    </div>
+    <div id="inventory-list-panel"></div>
+  </div>
+
+  <!-- PHONE PANEL -->
+  <div id="phone-panel" class="panel hidden">
+    <div class="phone-frame">
+      <div class="phone-status-bar">
+        <span id="phone-time">08:00</span>
+        <span>📶 📵</span>
+      </div>
+      <div class="phone-tabs">
+        <button class="phone-tab active" data-tab="messages">💬 Messages</button>
+        <button class="phone-tab" data-tab="gigs">💼 Gigs</button>
+        <button class="phone-tab" data-tab="contacts">👥 Contacts</button>
+      </div>
+      <div id="phone-messages" class="phone-content active">
+        <div id="messages-list"></div>
+      </div>
+      <div id="phone-gigs" class="phone-content hidden">
+        <div id="gigs-list"></div>
+      </div>
+      <div id="phone-contacts" class="phone-content hidden">
+        <div id="contacts-list"></div>
+      </div>
+      <button class="close-btn phone-close" data-target="phone-panel">✕</button>
+    </div>
+  </div>
+
+  <!-- MAP PANEL -->
+  <div id="map-panel" class="panel hidden">
+    <div class="panel-header">
+      <span>🗺️ Map — Tunis & Sousse</span>
+      <button class="close-btn" data-target="map-panel">✕</button>
+    </div>
+    <div class="map-container">
+      <canvas id="map-canvas" width="700" height="420"></canvas>
+      <div id="map-tooltip" class="map-tooltip hidden"></div>
+    </div>
+    <div class="map-legend">
+      <span>🎓 University</span><span>☕ Café</span><span>🏥 Hospital</span>
+      <span>🏛️ Ministry</span><span>🏖️ Beach</span><span>🏨 Hotel</span>
+    </div>
+  </div>
+
+  <!-- MISSIONS PANEL -->
+  <div id="missions-panel" class="panel hidden">
+    <div class="panel-header">
+      <span>📋 Active Missions</span>
+      <button class="close-btn" data-target="missions-panel">✕</button>
+    </div>
+    <div id="missions-list-panel"></div>
+  </div>
+
+  <!-- DIALOGUE BOX -->
+  <div id="dialogue-box" class="hidden">
+    <div class="dialogue-npc-info">
+      <div class="npc-avatar" id="dialogue-avatar">👤</div>
+      <div>
+        <div class="npc-name" id="dialogue-name">NPC</div>
+        <div class="npc-title" id="dialogue-title">—</div>
+      </div>
+    </div>
+    <div class="dialogue-text" id="dialogue-text"></div>
+    <div class="dialogue-choices" id="dialogue-choices"></div>
+    <div class="dialogue-tone-bar">
+      <span class="tone-label">Tone:</span>
+      <button class="tone-btn active" data-tone="respectful">🤝 Respectful</button>
+      <button class="tone-btn" data-tone="persuasive">💬 Persuasive</button>
+      <button class="tone-btn" data-tone="ironic">😏 Ironic</button>
+      <button class="tone-btn" data-tone="aggressive">😤 Aggressive</button>
+    </div>
+  </div>
+
+  <!-- MISSION RESULT POPUP -->
+  <div id="mission-result" class="hidden">
+    <div class="result-content">
+      <div class="result-icon" id="result-icon">✅</div>
+      <div class="result-title" id="result-title">Mission Complete</div>
+      <div class="result-desc" id="result-desc"></div>
+      <div class="result-rewards" id="result-rewards"></div>
+      <button class="btn-primary" id="result-close">Continue</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ACTIVE MISSION TRACKER -->
+  <div id="mission-tracker" class="hidden">
+    <div class="tracker-title">📌 <span id="tracker-name">—</span></div>
+    <div class="tracker-step" id="tracker-step">—</div>
+  </div>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
